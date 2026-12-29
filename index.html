@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Manual snapshot viewer</title>
+<style>
+:root{color-scheme:light;font:16px/1.45 system-ui,-apple-system,sans-serif;--line:#c9d2dc;--accent:#185db3;--ink:#243449;--muted:#536579;--paper:#fff;--wash:#f2f5f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink)}
+main{max-width:58rem;margin:auto;padding:calc(1rem + env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 .6rem}
+p{margin:.45rem 0}
+.note{font-size:.93rem;color:var(--muted)}
+.eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:.75rem}
+.panel{padding:1rem;margin:1rem 0}
+.controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+button,.pick,select,input{font:inherit}
+button,.pick{min-height:44px;border:1px solid var(--line);border-radius:.55rem;padding:.55rem .85rem;cursor:pointer}
+button,select,input:not([type=file]){background:var(--paper);color:var(--ink)}
+.pick{display:inline-flex;align-items:center;background:var(--accent);color:white;border-color:transparent;position:relative}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.pick:focus-within,button:focus-visible{outline:3px solid #679ff2;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#status{overflow-wrap:anywhere;font-weight:600}
+.card{padding:.8rem;display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.8rem;align-items:start}
+#rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.photo{display:grid;place-items:center;aspect-ratio:1;background:var(--wash);border:1px solid var(--line);border-radius:.5rem;overflow:hidden;text-align:center;font-size:.75rem;color:var(--muted);padding:.2rem}
+.photo img{width:100%;height:100%;object-fit:contain}
+.item-link{color:var(--accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.summary{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
+.filters{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.filters label{flex:1 1 10rem;min-width:0;font-size:.85rem;font-weight:600}
+.filters input,.filters select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:.5rem;padding:.5rem;margin-top:.25rem}
+.detail-grid{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr);gap:1rem;margin:1rem 0}
+.detail-grid .photo{font-size:1rem}
+.photo-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+@media(max-width:40rem){#rows{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.detail-grid .photo{max-width:12rem}}
+h2{font-size:1.15rem;margin:0 0 .5rem;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:.35rem .7rem;margin:0}
+dt{opacity:.8}dd{margin:0;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
+nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:1rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Agenda · Offline catalog</div>
+<h1>Manual market viewer</h1>
+<p class="note">Disconnected manual import only. This is not the Agenda bridge, live monitoring, or automatic collection.</p>
+<p class="note">Choose a local agenda/3 JSON file. Data stays in this page’s memory. Clear removes the displayed snapshot.</p>
+</header>
+<section class="panel" aria-label="Manual import">
+<div class="controls">
+<label class="pick">Choose JSON<input id="file" type="file" accept=".json,application/json" aria-label="Choose JSON"></label>
+<button id="clear" type="button">Clear</button>
+</div>
+<p id="status" role="status" aria-live="polite">No snapshot loaded.</p>
+</section>
+<p class="note">USD is an estimate at 800 R$ = $9.99, excluding tax and bonuses. Over ~$60 compares before rounding. Tradeability and alerts are unavailable.</p>
+<section id="catalog" hidden>
+<div class="filters">
+<label>Search name or ID<input id="search" type="search" placeholder="Search snapshot"></label>
+<label>Sort by<select id="sort"><option value="original">Snapshot order</option><option value="name">Name A–Z</option><option value="price">Price high to low</option><option value="count">Favorite count high to low</option><option value="id">ID low to high</option></select></label>
+</div>
+<p id="matches" class="note" role="status"></p>
+<section id="rows" aria-label="Snapshot items"></section>
+<nav id="nav" aria-label="Item pages" hidden>
+<button id="prev" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button>
+</nav>
+</section>
+<section id="detail" class="panel" aria-label="Item detail" hidden>
+<button id="back" type="button">← Back to catalog</button>
+<h2 id="detail-name" tabindex="-1"></h2>
+<div class="detail-grid">
+<div>
+<div id="detail-photo"></div>
+<div class="photo-actions">
+<label class="pick">Attach image<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Attach local image"></label>
+<button id="remove-image" type="button" hidden>Remove image</button>
+</div>
+<p class="note">The snapshot has no image source. Optionally attach your own local PNG, JPEG or WebP for this ID, up to 5 MiB. Images stay in memory until Clear.</p>
+<p id="image-status" role="status"></p>
+</div>
+<dl id="detail-fields"></dl>
+</div>
+</section>
+</main>
+<script>
+'use strict';
+const MAX_BYTES = 1048576, MAX_ROWS = 3000, PAGE = 50;
+const U64 = 18446744073709551615n, PRICE = 2147483647n;
+const token = /^[A-Za-z][A-Za-z0-9_]{0,31}$/;
+const namePattern = /^[A-Za-z0-9][A-Za-z0-9 ._'-]{0,63}$/;
+// Parse the bounded array grammar directly so integers never pass through Number.
+function parseSnapshot(source) {
+  if (!source.length || /[^\x20-\x7e\t\r\n]/.test(source)) throw Error('Expected ASCII JSON.');
+  let i = 0;
+  function ws(){ while (i < source.length && /[ \t\r\n]/.test(source[i])) i++; }
+  function take(c){ ws(); if (source[i] !== c) throw Error('Invalid JSON structure.'); i++; }
+  function string(){
+    take('"'); const end = source.indexOf('"', i);
+    if (end < 0) throw Error('Unterminated string.');
+    const s = source.slice(i, end); i = end + 1;
+    if (s.includes('\\')) throw Error('String escapes are unsupported.');
+    return s;
+  }
+  function uint(max){
+    ws(); const m = /^(0|[1-9][0-9]{0,19})/.exec(source.slice(i, i + 21));
+    if (!m) throw Error('Expected an unsigned integer.');
+    i += m[0].length; const n = BigInt(m[0]);
+    if (n > max) throw Error('Integer exceeds the allowed range.');
+    return n;
+  }
+  function nullable(max){
+    ws(); if (source.slice(i, i + 4) === 'null'){ i += 4; return null; }
+    return uint(max);
+  }
+  function checkStamp(s){
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s) || s.startsWith('0000')) return false;
+    const d = new Date(s);
+    return !Number.isNaN(d.getTime()) && d.toISOString().replace('.000Z','Z') === s;
+  }
+  take('[');
+  if (string() !== 'agenda/3') throw Error('Only agenda/3 snapshots are supported.');
+  take(','); if (string() !== 'manual-unverified') throw Error('Expected manual-unverified source.');
+  take(','); const stamp = string();
+  if (!checkStamp(stamp)) throw Error('Invalid UTC observation time.');
+  take(','); take('[');
+  const rows = [], seen = new Set();
+  for (;;) {
+    if (rows.length >= MAX_ROWS) throw Error('Too many items.');
+    take('['); const type = string();
+    if (!token.test(type)) throw Error('Invalid item type.');
+    take(','); const id = uint(U64);
+    if (id === 0n) throw Error('Item ID must be positive.');
+    take(','); ws();
+    const asset = source[i] === '"' ? string() : uint(PRICE);
+    if (typeof asset === 'string' && !token.test(asset)) throw Error('Invalid asset type.');
+    take(','); const name = string();
+    if (!namePattern.test(name)) throw Error('Invalid item name.');
+    take(','); const price = nullable(PRICE);
+    take(','); const count = nullable(U64);
+    take(']');
+    const key = type + ':' + id;
+    if (seen.has(key)) throw Error('Duplicate item identity.');
+    seen.add(key); rows.push({type,id,asset,name,price,count});
+    ws(); if (source[i] === ']'){ i++; break; }
+    take(',');
+  }
+  take(']'); ws(); if (i !== source.length) throw Error('Unexpected trailing data.');
+  return {stamp, rows};
+}
+const el = id => document.getElementById(id);
+let snapshot = null, page = 0, generation = 0;
+let selected = null, imageAttempt = 0;
+const photos = new Map(), pendingUrls = new Set();
+function estimate(price){
+  if (price === null) return 'Unknown';
+  const cents = (price * 999n + 400n) / 800n;
+  return 'approx. $' + cents / 100n + '.' + String(cents % 100n).padStart(2,'0');
+}
+function fieldsFor(row){
+  return [
+    ['Item type',row.type],['ID',row.id],['Asset type',row.asset],
+    ['Price',row.price === null ? null : row.price + ' R$'],
+    ['USD estimate',estimate(row.price)],
+    ['Over ~$60',row.price === null ? null : row.price * 999n > 4800000n ? 'Yes' : 'No'],
+    ['Favorite count',row.count],['Favorite',null],['Gaining',null],['Tradeability',null]
+  ];
+}
+function photoArea(id){
+  const area = document.createElement('div'); area.className = 'photo';
+  const url = photos.get(String(id));
+  if (url){
+    const img = document.createElement('img'); img.src = url; img.alt = 'Locally attached item image';
+    area.append(img);
+  } else area.textContent = 'No image supplied';
+  return area;
+}
+function filteredRows(){
+  const query = el('search').value.trim().toLowerCase(), sort = el('sort').value;
+  const rows = snapshot.rows.filter(r => r.name.toLowerCase().includes(query) || String(r.id).includes(query));
+  const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
+  if (sort === 'name') rows.sort((a,b) => compare(a.name.toLowerCase(),b.name.toLowerCase()));
+  else if (sort === 'id') rows.sort((a,b) => compare(a.id,b.id));
+  else if (sort === 'price' || sort === 'count'){
+    rows.sort((a,b) => a[sort] === null ? (b[sort] === null ? 0 : 1) :
+      b[sort] === null ? -1 : compare(b[sort],a[sort]));
+  }
+  return rows;
+}
+function render(){
+  const container = el('rows'); container.replaceChildren();
+  el('catalog').hidden = !snapshot || selected !== null;
+  el('detail').hidden = selected === null;
+  el('nav').hidden = !snapshot;
+  if (!snapshot) return;
+  const rows = filteredRows(), pages = Math.ceil(rows.length / PAGE);
+  el('matches').textContent = rows.length + ' of ' + snapshot.rows.length + ' snapshot items';
+  for (const row of rows.slice(page * PAGE, (page + 1) * PAGE)){
+    const card = document.createElement('article'); card.className = 'card';
+    const info = document.createElement('div'), heading = document.createElement('h2');
+    const link = document.createElement('a'); link.href = '#detail'; link.className = 'item-link'; link.textContent = row.name;
+    link.addEventListener('click',event => { event.preventDefault(); selected = row; renderDetail(); render(); el('detail-name').focus(); });
+    heading.append(link);
+    const summary = document.createElement('p'); summary.className = 'summary';
+    summary.textContent = (row.price === null ? 'Price unknown' : row.price + ' R$') + ' · ' + row.type + ' · ID ' + row.id;
+    info.append(heading,summary); card.append(photoArea(row.id),info); container.append(card);
+  }
+  el('nav').hidden = pages <= 1;
+  el('page').textContent = (page + 1) + ' / ' + pages;
+  el('prev').disabled = page === 0; el('next').disabled = page + 1 === pages;
+}
+function renderDetail(){
+  if (!selected) return;
+  el('detail-name').textContent = selected.name;
+  el('detail-photo').replaceChildren(photoArea(selected.id));
+  el('remove-image').hidden = !photos.has(String(selected.id));
+  const list = el('detail-fields'); list.replaceChildren();
+  for (const [label,value] of fieldsFor(selected)){
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label; dd.textContent = value === null ? 'Unknown' : String(value);
+    list.append(dt,dd);
+  }
+}
+function releasePhotos(){
+  imageAttempt++;
+  for (const url of photos.values()) URL.revokeObjectURL(url);
+  for (const url of pendingUrls) URL.revokeObjectURL(url);
+  photos.clear(); pendingUrls.clear();
+}
+function clear(){
+  generation++; releasePhotos(); snapshot = null; selected = null; page = 0; el('file').value = '';
+  el('image-file').value = ''; el('search').value = ''; el('sort').value = 'original';
+  el('image-status').textContent = ''; el('detail-photo').replaceChildren(); el('detail-fields').replaceChildren();
+  el('detail-name').textContent = ''; el('matches').textContent = ''; el('page').textContent = '';
+  el('status').textContent = 'No snapshot loaded.'; render();
+}
+el('back').addEventListener('click',() => {
+  imageAttempt++; selected = null; el('image-file').value = ''; el('image-status').textContent = '';
+  render(); el('search').focus();
+});
+el('search').addEventListener('input',() => { page = 0; render(); });
+el('sort').addEventListener('change',() => { page = 0; render(); });
+el('remove-image').addEventListener('click',() => {
+  if (!selected) return;
+  imageAttempt++;
+  const key = String(selected.id), url = photos.get(key);
+  if (url) URL.revokeObjectURL(url);
+  photos.delete(key); el('image-status').textContent = 'Local image removed.'; renderDetail();
+});
+el('image-file').addEventListener('change',async event => {
+  const file = event.target.files[0]; event.target.value = '';
+  if (!file || !selected) return;
+  const key = String(selected.id), attempt = ++imageAttempt;
+  let url = null;
+  try {
+    if (file.size < 12 || file.size > 5 * 1024 * 1024) throw Error('Choose an image up to 5 MiB.');
+    if (!photos.has(key) && photos.size >= 20) throw Error('Remove an image first. Up to 20 images can be attached.');
+    const b = new Uint8Array(await file.slice(0,12).arrayBuffer());
+    if (attempt !== imageAttempt) return;
+    const png = [137,80,78,71,13,10,26,10].every((n,i) => b[i] === n);
+    const jpeg = b[0] === 255 && b[1] === 216 && b[2] === 255;
+    const webp = String.fromCharCode(...b.slice(0,4)) === 'RIFF' && String.fromCharCode(...b.slice(8,12)) === 'WEBP';
+    if (!png && !jpeg && !webp) throw Error('Only PNG, JPEG and WebP images are supported.');
+    const blob = new Blob([file], {type:png ? 'image/png' : jpeg ? 'image/jpeg' : 'image/webp'});
+    url = URL.createObjectURL(blob); pendingUrls.add(url);
+    const img = new Image();
+    await new Promise((resolve,reject) => {
+      img.onload = resolve; img.onerror = () => reject(Error('The image could not be decoded.')); img.src = url;
+    });
+    if (attempt !== imageAttempt) return;
+    if (img.naturalWidth > 4096 || img.naturalHeight > 4096) throw Error('Image dimensions must be at most 4096 × 4096.');
+    const old = photos.get(key); if (old) URL.revokeObjectURL(old);
+    photos.set(key,url); pendingUrls.delete(url); url = null;
+    el('image-status').textContent = 'Local image attached for ID ' + key + '.'; renderDetail();
+  } catch (error) {
+    if (attempt === imageAttempt) el('image-status').textContent = error.message || 'Unable to attach image.';
+  } finally {
+    if (url) { pendingUrls.delete(url); URL.revokeObjectURL(url); }
+  }
+});
+el('clear').addEventListener('click',clear);
+el('file').addEventListener('change',async event => {
+  const file = event.target.files[0]; clear();
+  if (!file) return;
+  const current = generation;
+  el('status').textContent = 'Reading local file…';
+  try {
+    if (!file.size || file.size > MAX_BYTES) throw Error('File must be between 1 byte and 1 MiB.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (current !== generation) return;
+    if (bytes.some(b => b > 127)) throw Error('Expected ASCII JSON.');
+    const data = parseSnapshot(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
+    snapshot = data;
+    el('status').textContent = 'Manual / unverified · Observed ' + data.stamp + ' · ' + data.rows.length + ' items';
+    render();
+  } catch (error) {
+    if (current !== generation) return;
+    snapshot = null; render();
+    el('status').textContent = 'File rejected. ' + (error instanceof Error ? error.message : 'Unable to read file.');
+  }
+});
+el('prev').addEventListener('click',() => { if (page > 0){ page--; render(); } });
+el('next').addEventListener('click',() => { if (snapshot && (page + 1) * PAGE < snapshot.rows.length){ page++; render(); } });
+</script>
+</body>
+</html>
