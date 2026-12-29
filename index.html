@@ -7,30 +7,34 @@
 <meta name="referrer" content="no-referrer">
 <title>Manual snapshot viewer</title>
 <style>
-:root{color-scheme:light;font:16px/1.45 system-ui,-apple-system,sans-serif;--line:#c9d2dc;--accent:#185db3;--ink:#243449;--muted:#536579;--paper:#fff;--wash:#f2f5f8}
+:root{color-scheme:dark;font:16px/1.45 system-ui,-apple-system,sans-serif;--line:#776044;--accent:#e8bf68;--ink:#f4e8c9;--muted:#c1b28d;--paper:#24372f;--wash:#14221e;--gold:#d7ad58;--panel:#203129;--field:#182720;--chart-bg:#101c19;--chart-grid:#345448;--chart-line:#45d6c0;--chart-point:#afffe5;--chart-up:#59dc87;--chart-down:#ff6c68;--chart-flat:#f0c56b;--card-edge:#8e713d;--tag-bg:#263e35;--tag-ink:#bde4cf}
+body[data-theme="light"]{color-scheme:light;--line:#a7b4aa;--accent:#205b49;--ink:#20342d;--muted:#50685d;--paper:#fffdf5;--wash:#edf2e8;--gold:#987021;--panel:#fffdf5;--field:#fffef9;--chart-bg:#f7f5eb;--chart-grid:#c8d4c9;--chart-line:#087f87;--chart-point:#087f87;--chart-up:#15864c;--chart-down:#c13d46;--chart-flat:#9b7217;--card-edge:#ad8a39;--tag-bg:#e5f2e9;--tag-ink:#205b49}
 *{box-sizing:border-box}
-body{margin:0;background:var(--wash);color:var(--ink)}
-main{max-width:58rem;margin:auto;padding:calc(1rem + env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
+body{margin:0;background:radial-gradient(ellipse at top,#28483d 0,#14221e 68%);color:var(--ink);transition:background-color .2s,color .2s}
+body[data-theme="light"]{background:radial-gradient(ellipse at top,#fff9df 0,#edf2e8 68%)}
+main{max-width:72rem;margin:auto;padding:calc(1rem + env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) calc(1.5rem + env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))}
 h1{font-size:1.7rem;line-height:1.2;margin:0 0 .6rem}
 p{margin:.45rem 0}
 .note{font-size:.93rem;color:var(--muted)}
 .eyebrow{font-size:.75rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:.75rem}
+.panel,.card{background:linear-gradient(145deg,#2c4036,var(--panel));border:1px solid var(--line);border-radius:.5rem;box-shadow:0 3px 0 #0b1511,inset 0 1px #ffffff12}
+body[data-theme="light"] .panel,body[data-theme="light"] .card{background:linear-gradient(145deg,#fffef9,var(--panel));box-shadow:0 2px 0 #d7dfd3}
 .panel{padding:1rem;margin:1rem 0}
 .controls{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
 button,.pick,select,input{font:inherit}
-button,.pick{min-height:44px;border:1px solid var(--line);border-radius:.55rem;padding:.55rem .85rem;cursor:pointer}
-button,select,input:not([type=file]){background:var(--paper);color:var(--ink)}
-.pick{display:inline-flex;align-items:center;background:var(--accent);color:white;border-color:transparent;position:relative}
+button,.pick{min-height:44px;border:1px solid var(--line);border-radius:.4rem;padding:.55rem .85rem;cursor:pointer}
+button,select,input:not([type=file]){background:var(--field);color:var(--ink)}
+button:hover,.pick:hover{border-color:var(--gold);filter:brightness(1.12)}
+.pick{display:inline-flex;align-items:center;background:#765522;color:#fff3d2;border-color:var(--gold);position:relative}
 .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .pick:focus-within,button:focus-visible{outline:3px solid #679ff2;outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
 #status{overflow-wrap:anywhere;font-weight:600}
 .card{padding:.8rem;display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.8rem;align-items:start}
 #rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
-.photo{display:grid;place-items:center;aspect-ratio:1;background:var(--wash);border:1px solid var(--line);border-radius:.5rem;overflow:hidden;text-align:center;font-size:.75rem;color:var(--muted);padding:.2rem}
+.photo{display:grid;place-items:center;aspect-ratio:1;background:var(--chart-bg);border:2px solid var(--gold);border-radius:.35rem;overflow:hidden;text-align:center;font-size:.75rem;color:var(--muted);padding:.2rem}
 .photo img{width:100%;height:100%;object-fit:contain}
-.item-link{color:var(--accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.item-link{color:#f1d17f;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .summary{font-size:.9rem;color:var(--muted);overflow-wrap:anywhere}
 .filters{display:flex;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
 .filters label{flex:1 1 10rem;min-width:0;font-size:.85rem;font-weight:600}
@@ -39,18 +43,76 @@ button:disabled{opacity:.5;cursor:default}
 .detail-grid .photo{font-size:1rem}
 .photo-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
 @media(max-width:40rem){#rows{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.detail-grid .photo{max-width:12rem}}
+.intro{border-bottom:3px solid var(--accent);padding-bottom:.8rem}
+.section-title{font-size:1.35rem;margin:.2rem 0 .4rem}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:2rem;padding:.2rem .65rem;font-size:.8rem;font-weight:650;background:var(--wash)}
+.source-line{overflow-wrap:anywhere}
+.toolbar{display:flex;align-items:end;gap:.6rem;flex-wrap:wrap}
+.toolbar .filters{flex:1;margin:.6rem 0}
+.view-switch{display:flex;gap:.3rem;flex-wrap:wrap;margin:.6rem 0}
+.view-switch button[aria-pressed=true]{background:#846127;color:#fff1c6;border-color:var(--gold)}
+body[data-theme="light"] .view-switch button[aria-pressed=true]{background:#e6d39d;color:#29382e}
+.card .price{font-weight:700;margin:.3rem 0}
+#rows.compact{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:.6rem;overflow:hidden}
+#rows.compact .card{grid-template-columns:3rem minmax(0,1fr);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.55rem}
+#rows.compact .card:last-child{border-bottom:0}
+#rows.compact .photo{font-size:.65rem}
+#rows.compact h3{margin:0}
+#rows.compact .summary{margin:.1rem 0}
+.article-section{border-top:1px solid var(--line);padding:.8rem 0}
+.article-section h3{font-size:1.05rem;margin:0 0 .5rem}
+details{border-top:1px solid var(--line);padding:.8rem 0}
+summary{cursor:pointer;font-weight:650;min-height:36px}
+.detail-nav{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
+:focus-visible{outline:3px solid #2463bc;outline-offset:3px}
+@media(max-width:25rem){main{padding-left:.75rem;padding-right:.75rem}.panel{padding:.75rem}.card{grid-template-columns:4rem minmax(0,1fr)}dl{grid-template-columns:1fr}dd{text-align:left;margin-bottom:.3rem}.toolbar{display:block}}
 h2{font-size:1.15rem;margin:0 0 .5rem;overflow-wrap:anywhere}
 dl{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:.35rem .7rem;margin:0}
 dt{opacity:.8}dd{margin:0;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
 nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:1rem}
 [hidden]{display:none!important}
+.intro{background-color:#382719;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:24px 24px;color:#fff0c9;border:2px solid #9c7840;border-radius:.45rem;padding:1rem;margin-bottom:1rem;box-shadow:0 4px 0 #0b1511}
+body[data-theme="light"] .intro{background-color:#e9dfbb;background-image:linear-gradient(#553c1608 1px,transparent 1px),linear-gradient(90deg,#553c1608 1px,transparent 1px);color:#283b30;box-shadow:0 3px 0 #c8bc96}
+.intro .note{color:#d9cba5}.intro .badge{background:#26392f;color:#f4d77e;border-color:#c29a4c}
+.intro .eyebrow{color:#91d4b9}
+body[data-theme="light"] .intro .note{color:#485b49}body[data-theme="light"] .intro .badge{background:#fff9df;color:#45542d;border-color:#a58b4e}body[data-theme="light"] .intro .eyebrow{color:#28654c}
+.card{border-left:3px solid var(--card-edge)}
+.history-panel{border:1px solid var(--gold);border-radius:.4rem;padding:.75rem;margin:.75rem 0;background:var(--panel)}
+.history-panel select{max-width:100%;min-height:44px;border:1px solid var(--line);border-radius:.4rem;padding:.4rem}
+.chart{display:block;width:100%;height:auto;max-height:22rem;background:var(--chart-bg);border:1px solid var(--line);border-radius:.35rem;margin:.65rem 0;filter:drop-shadow(0 3px 7px #0003)}
+.chart-label{fill:var(--muted);font:10px system-ui,sans-serif}.chart-grid{stroke:var(--chart-grid);stroke-width:1}.chart-line{fill:none;stroke:var(--chart-line);stroke-width:2.5;vector-effect:non-scaling-stroke}.chart-point{fill:var(--chart-point)}.candle-up{stroke:var(--chart-up);fill:var(--chart-up)}.candle-down{stroke:var(--chart-down);fill:var(--chart-down)}.candle-flat{stroke:var(--chart-flat);fill:var(--chart-flat)}.candle-wick{stroke-width:1.5;vector-effect:non-scaling-stroke}.candle-body{stroke-width:1;opacity:.9}.chart-legend{display:flex;gap:.7rem;flex-wrap:wrap;font-size:.85rem}.legend-up{color:var(--chart-up)}.legend-down{color:var(--chart-down)}.legend-flat{color:var(--chart-flat)}
+@media(max-width:28rem){.chart-label{font-size:12px}.chart{max-height:none}}
+.history-table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.45rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.history-panel pre,#history-guide pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem}
+.tag-tools{border:2px solid #80643a;border-radius:.4rem;background:#1b2b24;padding:.75rem;margin:.65rem 0}
+body[data-theme="light"] .tag-tools{background:#f8f3dc;border-color:#af914e}
+.tag-tools h3{margin:.1rem 0 .25rem;color:#f1d17f}
+.tag-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.tag-chip{min-height:38px;border-radius:2rem;padding:.3rem .7rem;background:var(--field);border-color:var(--line);color:var(--ink)}
+.tag-chip[aria-pressed=true]{background:#795b28;border-color:#f1cf71;color:#fff4ce;box-shadow:inset 0 0 0 1px #f1cf71}
+.item-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin:.35rem 0}
+.item-tag{border:1px solid #78917b;border-radius:2rem;background:var(--tag-bg);color:var(--tag-ink);padding:.1rem .5rem;font-size:.78rem;overflow-wrap:anywhere}
+.tag-entry{display:flex;gap:.5rem;flex-wrap:wrap;align-items:end;margin:.5rem 0}
+.tag-entry label{flex:1 1 12rem;font-size:.88rem;font-weight:650}
+.tag-entry input{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:.4rem;padding:.5rem;margin-top:.25rem}
+.tag-remove{min-height:34px;padding:.15rem .5rem;font-size:.8rem}
+.preview-image{display:block;width:100%;padding:.15rem;background:var(--field);border:1px solid var(--gold);border-radius:.35rem}
+.preview-button{min-height:36px;margin-top:.35rem;padding:.25rem .55rem;font-size:.85rem}
+.preview-button[aria-pressed=true]{background:#795b28;border-color:#f1cf71;color:#fff4ce}
+.market-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(15rem,.65fr);gap:.7rem}
+body[data-theme="light"] .item-link{color:#175940}body[data-theme="light"] .tag-tools h3{color:#694d15}body[data-theme="light"] .tag-chip[aria-pressed=true],body[data-theme="light"] .preview-button[aria-pressed=true]{background:#e6d39d;color:#29382e;border-color:#987021}body[data-theme="light"] .preview-button{color:#20342d}
+@media(max-width:44rem){.market-layout{grid-template-columns:1fr}#rows{grid-template-columns:1fr}.detail-grid{grid-template-columns:1fr}.detail-grid .photo{max-width:14rem}.tag-entry label{flex-basis:100%}}
 </style>
 </head>
-<body>
+<body data-theme="dark">
 <main>
-<header>
-<div class="eyebrow">Agenda · Offline catalog</div>
-<h1>Manual market viewer</h1>
+<header class="intro">
+<div class="eyebrow">Local market ledger</div>
+<h1>Market browse</h1>
+<button id="theme-toggle" type="button" aria-pressed="true">Dark theme · on</button>
+<p><span class="badge">Local market · manual import · not live</span></p>
 <p class="note">Disconnected manual import only. This is not the Agenda bridge, live monitoring, or automatic collection.</p>
 <p class="note">Choose a local agenda/3 JSON file. Data stays in this page’s memory. Clear removes the displayed snapshot.</p>
 </header>
@@ -60,23 +122,64 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;marg
 <button id="clear" type="button">Clear</button>
 </div>
 <p id="status" role="status" aria-live="polite">No snapshot loaded.</p>
+<p id="provenance" class="note source-line" hidden></p>
+<div id="history-controls" hidden>
+<h2>Local price history</h2>
+<p class="note">Optional separate file. History is manually supplied and unverified.</p>
+<div class="controls">
+<label class="pick">Choose history JSON<input id="history-file" type="file" accept=".json,application/json" aria-label="Choose local history JSON"></label>
+<button id="history-clear" type="button">Clear history</button>
+</div>
+<p id="history-status" role="status" aria-live="polite">No history supplied.</p>
+<details id="history-guide"><summary>History file format</summary>
+<p class="note">Use an array of version, source label, and records. Each record contains a quoted decimal item ID, UTC timestamp, metric, and integer Robux price or null. The source label applies to the whole file. IDs must occur in the loaded snapshot.</p>
+<pre>["agenda-history/1","Synthetic example",[
+ ["7","2026-01-01T12:00:00Z","listing-price",0],
+ ["7","2026-01-02T12:00:00Z","listing-price",null],
+ ["7","2026-01-03T12:00:00Z","listing-price",4805]
+]]</pre>
+<p class="note">Metrics are listing-price, resale-listing-price, or reported-rap. These labels describe the supplied values only. Maximum 256 KiB and 3,000 records. Duplicate ID, metric and timestamp combinations are rejected. Null means unknown and breaks the plotted line.</p>
+</details>
+</div>
 </section>
 <p class="note">USD is an estimate at 800 R$ = $9.99, excluding tax and bonuses. Over ~$60 compares before rounding. Tradeability and alerts are unavailable.</p>
 <section id="catalog" hidden>
+<div class="market-layout" id="market-layout"><div>
+<h2 class="section-title">Market browse</h2>
+<p class="note">Search and sort the imported items. Select a name to open its item panel.</p>
+<div class="tag-tools" aria-labelledby="tag-filter-title"><h3 id="tag-filter-title">Filter by your tags</h3>
+<p class="note">Local labels you enter for this session. These are not community or popular tags.</p>
+<div class="controls"><button id="tag-export" type="button">Export local tags</button><label class="pick">Import and replace local tags<input id="tag-file" type="file" accept=".json,application/json" aria-label="Import and replace local tags"></label></div>
+<p id="tag-transfer-status" class="note" role="status" aria-live="polite">Tags stay in memory until you export a local JSON file. Import replaces tags for this snapshot; Clear removes in-memory tags.</p>
+<div id="tag-filters" class="tag-chips" role="group" aria-label="Filter items by your local tags"></div>
+</div>
+<div class="toolbar">
 <div class="filters">
 <label>Search name or ID<input id="search" type="search" placeholder="Search snapshot"></label>
 <label>Sort by<select id="sort"><option value="original">Snapshot order</option><option value="name">Name A–Z</option><option value="price">Price high to low</option><option value="count">Favorite count high to low</option><option value="id">ID low to high</option></select></label>
 </div>
+<button id="reset-filters" type="button">Reset filters</button>
+</div>
+<div class="view-switch" role="group" aria-label="List presentation">
+<button id="cards-view" type="button" aria-pressed="true">Cards</button>
+<button id="compact-view" type="button" aria-pressed="false">Compact list</button>
+</div>
 <p id="matches" class="note" role="status"></p>
-<section id="rows" aria-label="Snapshot items"></section>
+<div id="rows" role="list" aria-label="Snapshot items"></div>
 <nav id="nav" aria-label="Item pages" hidden>
 <button id="prev" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button>
 </nav>
+</div><aside class="history-panel" aria-label="Selected item market panel"><h2>Market panel</h2>
+<p class="note">Select an item preview to view its supplied picture and history. Missing source data stays empty.</p>
+<p id="market-panel-status" class="badge">No item selected</p>
+<div id="market-panel-photo"></div><div id="market-panel-chart" class="note">No market history supplied.</div>
+</aside></div>
 </section>
 <section id="detail" class="panel" aria-label="Item detail" hidden>
 <button id="back" type="button">← Back to catalog</button>
 <h2 id="detail-name" tabindex="-1"></h2>
-<div class="detail-grid">
+<p id="detail-source" class="note source-line"></p>
+<div class="detail-grid" id="detail-grid">
 <div>
 <div id="detail-photo"></div>
 <div class="photo-actions">
@@ -86,8 +189,36 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;marg
 <p class="note">The snapshot has no image source. Optionally attach your own local PNG, JPEG or WebP for this ID, up to 5 MiB. Images stay in memory until Clear.</p>
 <p id="image-status" role="status"></p>
 </div>
-<dl id="detail-fields"></dl>
+<div>
+<section class="article-section"><h3>At a glance</h3><dl id="detail-fields"></dl></section>
+<section class="article-section"><h3>Your local tags</h3><p class="note">Only labels you enter here. Stored in this page’s memory, cleared with Clear, and retained only when you export a local tag file.</p>
+<div id="detail-tags" class="item-tags" aria-live="polite"></div>
+<div class="tag-entry"><label for="tag-input">Add a tag<input id="tag-input" type="text" maxlength="32" autocomplete="off" placeholder="Type a local label"></label><button id="add-tag" type="button">Add tag</button></div>
+<p id="tag-status" class="note" role="status" aria-live="polite"></p></section>
+<section class="history-panel" aria-label="Local price history">
+<h3>Price history</h3>
+<p id="chart-status" role="status">No history supplied.</p>
+<div id="chart-content" hidden>
+<label for="series">Series</label> <select id="series"></select>
+<p id="series-info" class="note source-line"></p>
+<div id="chart-plot"></div>
+<p id="chart-explanation" class="note">Sparse observations use points and connecting lines. When a UTC day contains multiple supplied observations, the chart groups them as observed-value OHLC candles. These are not trade candles; no values are interpolated.</p>
+<details id="table-details"><summary>View data table</summary>
+<div class="history-table-wrap"><table><caption>Supplied observations</caption><thead><tr><th scope="col">UTC time</th><th scope="col">Price (R$)</th></tr></thead><tbody id="history-table"></tbody></table></div>
+</details>
 </div>
+</section>
+<details id="more"><summary>More detail and calculations</summary>
+<section class="article-section"><h3>Snapshot metadata</h3><dl id="metadata"></dl></section>
+<p class="note">USD uses 800 R$ = $9.99, excluding tax and bonuses, rounded to cents. Over ~$60 compares the unrounded estimate to $60.</p>
+<section class="article-section"><h3>Unavailable information</h3>
+<p class="note">Trading volume, buy/sell margins, sales, creator biographies and independent wiki facts are not included in these files. Favorite count is aggregate, not your favorite status. Gaining and tradeability are unknown.</p>
+</section></details>
+</div>
+</div>
+<nav class="detail-nav" aria-label="Item navigation">
+<button id="previous-item" type="button">Previous item</button><span id="item-position" class="note"></span><button id="next-item" type="button">Next item</button>
+</nav>
 </section>
 </main>
 <script>
@@ -96,6 +227,7 @@ const MAX_BYTES = 1048576, MAX_ROWS = 3000, PAGE = 50;
 const U64 = 18446744073709551615n, PRICE = 2147483647n;
 const token = /^[A-Za-z][A-Za-z0-9_]{0,31}$/;
 const namePattern = /^[A-Za-z0-9][A-Za-z0-9 ._'-]{0,63}$/;
+const sourceTags = new Set(['manual-unverified','roblox-marketplace-api-unverified']);
 // Parse the bounded array grammar directly so integers never pass through Number.
 function parseSnapshot(source) {
   if (!source.length || /[^\x20-\x7e\t\r\n]/.test(source)) throw Error('Expected ASCII JSON.');
@@ -127,7 +259,8 @@ function parseSnapshot(source) {
   }
   take('[');
   if (string() !== 'agenda/3') throw Error('Only agenda/3 snapshots are supported.');
-  take(','); if (string() !== 'manual-unverified') throw Error('Expected manual-unverified source.');
+  take(','); const snapshotSource = string();
+  if (!sourceTags.has(snapshotSource)) throw Error('Unsupported snapshot source.');
   take(','); const stamp = string();
   if (!checkStamp(stamp)) throw Error('Invalid UTC observation time.');
   take(','); take('[');
@@ -153,12 +286,167 @@ function parseSnapshot(source) {
     take(',');
   }
   take(']'); ws(); if (i !== source.length) throw Error('Unexpected trailing data.');
-  return {stamp, rows};
+  return {stamp, source:snapshotSource, rows};
 }
 const el = id => document.getElementById(id);
 let snapshot = null, page = 0, generation = 0;
-let selected = null, imageAttempt = 0;
+let selected = null, previewed = null, imageAttempt = 0, selectedTag = null, onlyUntagged = false;
 const photos = new Map(), pendingUrls = new Set();
+const tagsByItem = new Map(), MAX_TAGS_PER_ITEM = 20;
+const TAG_FILE_BYTES = 262144, MAX_TAG_ITEMS = 3000, TAG_SOURCE = 'user-supplied-local';
+let tagImportGeneration = 0;
+let historyData = null, historyGeneration = 0;
+const HISTORY_BYTES = 262144, HISTORY_POINTS = 3000;
+const metrics = new Set(['listing-price','resale-listing-price','reported-rap']);
+function validUtc(s){
+  if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s) || s.startsWith('0000')) return false;
+  const d = new Date(s);
+  return !Number.isNaN(d.getTime()) && d.toISOString().replace('.000Z','Z') === s;
+}
+// IDs are quoted decimal strings. JSON numeric IDs could already have lost precision.
+function parseHistory(source, items){
+  const doc = JSON.parse(source);
+  if (!Array.isArray(doc) || doc.length !== 3 || doc[0] !== 'agenda-history/1' ||
+      typeof doc[1] !== 'string' || !/^[\x20-\x7e]{1,64}$/.test(doc[1]) || !doc[1].trim() ||
+      !Array.isArray(doc[2]) || !doc[2].length || doc[2].length > HISTORY_POINTS)
+    throw Error('Invalid history header, source or record count.');
+  const ids = new Set(items.map(r => String(r.id))), byId = new Map(), seen = new Set();
+  for (const record of doc[2]){
+    if (!Array.isArray(record) || record.length !== 4) throw Error('Invalid history record.');
+    const [id, stamp, metric, price] = record;
+    if (typeof id !== 'string' || !/^[1-9][0-9]{0,19}$/.test(id) || BigInt(id) > U64 || !ids.has(id))
+      throw Error('History ID must be a decimal string present in the snapshot.');
+    if (!validUtc(stamp) || !metrics.has(metric) ||
+        (price !== null && (!Number.isInteger(price) || price < 0 || price > Number(PRICE))))
+      throw Error('Invalid UTC time, metric or price.');
+    const key = JSON.stringify([id,metric,stamp]);
+    if (seen.has(key)) throw Error('Duplicate history observation.');
+    seen.add(key);
+    if (!byId.has(id)) byId.set(id,new Map());
+    const series = byId.get(id);
+    if (!series.has(metric)) series.set(metric,[]);
+    series.get(metric).push({stamp,price});
+  }
+  for (const series of byId.values()){
+    for (const points of series.values()) points.sort((a,b) => a.stamp < b.stamp ? -1 : a.stamp > b.stamp ? 1 : 0);
+  }
+  return {source:doc[1], byId, count:seen.size};
+}
+function svgElement(name, attrs){
+  const node = document.createElementNS('http://www.w3.org/2000/svg',name);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,String(value));
+  return node;
+}
+function observationBuckets(points){
+  const buckets = new Map();
+  for (const point of points){
+    if (point.price === null) continue;
+    const day = point.stamp.slice(0,10);
+    if (!buckets.has(day)) buckets.set(day,[]);
+    buckets.get(day).push(point);
+  }
+  return [...buckets].map(([day,items]) => ({day,items,open:items[0].price,
+    high:Math.max(...items.map(p=>p.price)),low:Math.min(...items.map(p=>p.price)),close:items[items.length-1].price}));
+}
+function drawHistory(points, plot=el('chart-plot'), table=el('history-table'), availableWidth=plot.clientWidth){
+  plot.replaceChildren(); table.replaceChildren();
+  for (const point of points){
+    const tr = document.createElement('tr'), time = document.createElement('td'), price = document.createElement('td');
+    time.textContent = point.stamp; price.textContent = point.price === null ? 'Unknown' : String(point.price);
+    tr.append(time,price); table.append(tr);
+  }
+  const known = points.filter(p => p.price !== null), buckets = observationBuckets(points);
+  if (!known.length){ plot.textContent = 'No known prices supplied for this series.'; return; }
+  const min = Math.min(...known.map(p=>p.price)), max = Math.max(...known.map(p=>p.price));
+  const spread = Math.max(1,max-min), pad = spread * .08;
+  const low = Math.max(0,min-pad), high = max+pad;
+  const flatRange=min===max;
+  const viewportWidth=document.documentElement.clientWidth||640;
+  const chartWidth=availableWidth||Math.max(280,viewportWidth-40);
+  const viewWidth=Math.max(280,Math.min(640,Math.floor(chartWidth)));
+  const plotLeft=50,plotRight=viewWidth-16,plotSpan=plotRight-plotLeft;
+  const y = value => 184-(value-low)/(high-low || 1)*142;
+  const firstTime=Date.parse(points[0].stamp), lastTime=Date.parse(points[points.length-1].stamp), span=lastTime-firstTime;
+  const xTime = stamp => span ? plotLeft+(Date.parse(stamp)-firstTime)/span*plotSpan : plotLeft+plotSpan/2;
+  const candleMode = buckets.some(bucket=>bucket.items.length>=2);
+  const svg = svgElement('svg',{viewBox:'0 0 '+viewWidth+' 230',class:'chart',role:'img',
+    'aria-label':(candleMode?'Observed-value OHLC candles aggregated by UTC day. ':'Supplied price observations. ')+
+      'Minimum '+min+' R$, maximum '+max+' R$. All source observations are shown in the table.'});
+  const yTickLabels=new Set();
+  for(let i=0;i<=4;i++){
+    if(flatRange&&i>0) continue;
+    const yy=flatRange?y(min):32+i*36, value=flatRange?min:Math.round(high-(high-low)*i/4);
+    svg.append(svgElement('line',{x1:plotLeft,y1:yy,x2:plotRight,y2:yy,class:'chart-grid'}));
+    if(!yTickLabels.has(value)){
+      yTickLabels.add(value);
+      const label=svgElement('text',{x:plotLeft-7,y:yy+4,'text-anchor':'end',class:'chart-label'}); label.textContent=String(value); svg.append(label);
+    }
+  }
+  if(candleMode){
+    const count=buckets.length, centers=buckets.map(bucket=>{
+      const first=Date.parse(bucket.items[0].stamp),last=Date.parse(bucket.items[bucket.items.length-1].stamp);
+      return xTime(new Date(first+(last-first)/2).toISOString());
+    });
+    const gaps=centers.slice(1).map((center,index)=>center-centers[index]);
+    const step=gaps.length?Math.min(...gaps):34, bodyWidth=Math.max(8,Math.min(22,step*.52));
+    const tickEvery=Math.max(1,Math.ceil(76/Math.max(1,step)));
+    buckets.forEach((bucket,index)=>{
+      const cx=centers[index], cls=bucket.close>bucket.open?'candle-up':bucket.close<bucket.open?'candle-down':'candle-flat';
+      if(bucket.items.length===1){
+        svg.append(svgElement('circle',{cx,cy:y(bucket.close),r:4,class:'chart-point'}));
+      }else{
+        svg.append(svgElement('line',{x1:cx,y1:y(bucket.high),x2:cx,y2:y(bucket.low),class:cls+' candle-wick'}));
+        const top=Math.min(y(bucket.open),y(bucket.close)), height=Math.max(2,Math.abs(y(bucket.close)-y(bucket.open)));
+        const body=svgElement('rect',{x:cx-bodyWidth/2,y:top,width:bodyWidth,height,class:cls+' candle-body'});
+        const title=document.createElementNS('http://www.w3.org/2000/svg','title');
+        title.textContent=bucket.day+' UTC observations · O '+bucket.open+' H '+bucket.high+' L '+bucket.low+' C '+bucket.close+' · '+bucket.items.length+' points';
+        body.append(title); svg.append(body);
+      }
+      if(index%tickEvery===0||index===count-1){
+        const anchor=index===0?'start':index===count-1?'end':'middle';
+        const date=svgElement('text',{x:cx,y:210,'text-anchor':anchor,class:'chart-label'});
+        date.textContent=new Date(bucket.day+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'2-digit',timeZone:'UTC'}); svg.append(date);
+      }
+    });
+  }else{
+    let path='',connected=false;
+    for(const point of points){if(point.price===null){connected=false;continue;}path+=(connected?' L ':' M ')+xTime(point.stamp)+' '+y(point.price);connected=true;}
+    svg.append(svgElement('path',{d:path,class:'chart-line'}));
+    for(const point of known)svg.append(svgElement('circle',{cx:xTime(point.stamp),cy:y(point.price),r:4,class:'chart-point'}));
+  }
+  const caption=document.createElement('p');caption.className='note';
+  caption.textContent=(candleMode?'UTC-day OHLC from '+known.length+' supplied observations · ':'Observed points: '+known.length+' · ')+
+    'Range '+min+'–'+max+' R$ · '+points[0].stamp+' to '+points[points.length-1].stamp;
+  plot.append(svg,caption);
+}
+function renderHistory(){
+  const series = selected && historyData?.byId.get(String(selected.id));
+  el('chart-content').hidden = !series;
+  el('chart-status').textContent = series ? 'Manual history · Not live' : 'No history supplied.';
+  el('series').replaceChildren(); el('chart-plot').replaceChildren(); el('history-table').replaceChildren();
+  el('series-info').textContent = '';
+  if (!series) return;
+  for (const metric of series.keys()){
+    const option = document.createElement('option'); option.value = metric; option.textContent = metric;
+    el('series').append(option);
+  }
+  showSeries();
+}
+function showSeries(){
+  const series = selected && historyData?.byId.get(String(selected.id));
+  const points = series?.get(el('series').value);
+  if (!points) return;
+  el('series-info').textContent = 'Source: '+historyData.source+' · Metric: '+el('series').value+
+    ' · '+points.length+' supplied records. Source and timestamps are unverified.';
+  drawHistory(points);
+  renderMarketPanel();
+}
+function clearHistory(){
+  historyGeneration++; historyData = null; el('history-file').value = '';
+  el('history-status').textContent = 'No history supplied.';
+  renderHistory();
+  renderMarketPanel();
+}
 function estimate(price){
   if (price === null) return 'Unknown';
   const cents = (price * 999n + 400n) / 800n;
@@ -173,6 +461,126 @@ function fieldsFor(row){
     ['Favorite count',row.count],['Favorite',null],['Gaining',null],['Tradeability',null]
   ];
 }
+function itemKey(row){ return row.type + ':' + String(row.id); }
+function tagsFor(row){ return tagsByItem.get(itemKey(row)) || []; }
+function parseLocalTags(source, items){
+  if (typeof source !== 'string' || !source.length || new TextEncoder().encode(source).byteLength > TAG_FILE_BYTES)
+    throw Error('Tag file must be between 1 byte and 256 KiB.');
+  const document = JSON.parse(source);
+  if (!Array.isArray(document) || document.length !== 3 || document[0] !== 'agenda-tags/1' ||
+      document[1] !== TAG_SOURCE || !Array.isArray(document[2]) || document[2].length > MAX_TAG_ITEMS)
+    throw Error('Invalid local tag file header or item count.');
+  const available = new Set(items.map(itemKey)), next = new Map();
+  for (const entry of document[2]){
+    if (!Array.isArray(entry) || entry.length !== 3) throw Error('Invalid local tag entry.');
+    const [type,id,tags] = entry;
+    if (typeof type !== 'string' || !token.test(type) || typeof id !== 'string' ||
+        !/^[1-9][0-9]{0,19}$/.test(id) || BigInt(id) > U64)
+      throw Error('Tag entry needs a valid item type and exact decimal string ID.');
+    const key = type + ':' + id;
+    if (!available.has(key)) throw Error('Tag file contains an item ID/type not present in this snapshot.');
+    if (next.has(key)) throw Error('Duplicate item identity in local tag file.');
+    if (!Array.isArray(tags) || tags.length < 1 || tags.length > MAX_TAGS_PER_ITEM)
+      throw Error('Each tagged item must have 1 to 20 tags.');
+    const seen = new Set();
+    for (const tag of tags){
+      if (typeof tag !== 'string' || !tag.length || tag.length > 32 || tag !== tag.trim().replace(/\s+/g,' ') ||
+          /[\u0000-\u001f\u007f-\u009f]/.test(tag)) throw Error('Invalid local tag text.');
+      const folded = tag.toLocaleLowerCase();
+      if (seen.has(folded)) throw Error('Duplicate local tag on an item.');
+      seen.add(folded);
+    }
+    next.set(key,[...tags]);
+  }
+  return next;
+}
+function serializeLocalTags(items, source=tagsByItem){
+  if (!Array.isArray(items) || items.length > MAX_TAG_ITEMS) throw Error('Invalid snapshot item count.');
+  const entries = [];
+  for (const row of items){
+    const tags = source.get(itemKey(row));
+    if (tags?.length) entries.push([row.type,String(row.id),[...tags]]);
+  }
+  const text = JSON.stringify(['agenda-tags/1',TAG_SOURCE,entries]);
+  if (new TextEncoder().encode(text).byteLength > TAG_FILE_BYTES) throw Error('Local tag export exceeds 256 KiB.');
+  return text;
+}
+function replaceLocalTags(source, items, target=tagsByItem){
+  const next = parseLocalTags(source,items);
+  target.clear();
+  for (const [key,tags] of next) target.set(key,tags);
+  return next.size;
+}
+function matchesTagFilter(row, filterTag=selectedTag, untaggedOnly=onlyUntagged, source=tagsByItem){
+  const tags = source.get(itemKey(row)) || [];
+  return untaggedOnly ? !tags.length : filterTag === null || tags.includes(filterTag);
+}
+function renderTagLabels(parent,row,removable=false){
+  parent.replaceChildren();
+  for (const tag of tagsFor(row)){
+    const label = document.createElement('span'); label.className = 'item-tag'; label.textContent = tag;
+    if (removable){
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'tag-remove';
+      remove.textContent = 'Remove'; remove.setAttribute('aria-label','Remove local tag '+tag);
+      remove.addEventListener('click',() => removeTag(row,tag));
+      label.append(' ',remove);
+    }
+    parent.append(label);
+  }
+  if (removable && !tagsFor(row).length){
+    const empty = document.createElement('span'); empty.className = 'note'; empty.textContent = 'No local tags on this item.'; parent.append(empty);
+  }
+}
+function updateTagFilters(){
+  const root = el('tag-filters'); root.replaceChildren();
+  el('tag-export').disabled = !snapshot;
+  if (!snapshot) return;
+  const all = snapshot.rows.length, untagged = snapshot.rows.filter(r => !tagsFor(r).length).length;
+  const addFilter = (label,tag,untaggedOnly,count) => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'tag-chip';
+    button.textContent = label + ' · ' + count;
+    button.setAttribute('aria-pressed',String(selectedTag === tag && onlyUntagged === untaggedOnly));
+    button.addEventListener('click',() => { selectedTag = tag; onlyUntagged = untaggedOnly; page = 0; render(); });
+    root.append(button);
+  };
+  addFilter('All items',null,false,all); addFilter('Untagged',null,true,untagged);
+  const counts = new Map();
+  for (const row of snapshot.rows) for (const tag of tagsFor(row)) counts.set(tag,(counts.get(tag)||0)+1);
+  for (const [tag,count] of [...counts].sort((a,b) => a[0].localeCompare(b[0]))) addFilter(tag,tag,false,count);
+}
+function addTag(row){
+  const input = el('tag-input'), raw = input.value.trim().replace(/\s+/g,' '), status = el('tag-status');
+  if (!raw){ status.textContent = 'Enter a tag first.'; return; }
+  if (raw.length > 32 || /[\u0000-\u001f\u007f-\u009f]/.test(raw)){ status.textContent = 'Tags must be 1–32 characters without control characters.'; return; }
+  const key = itemKey(row), tags = tagsFor(row);
+  if (tags.some(tag => tag.toLocaleLowerCase() === raw.toLocaleLowerCase())){ status.textContent = 'That local tag is already on this item.'; return; }
+  if (tags.length >= MAX_TAGS_PER_ITEM){ status.textContent = 'This item has reached the 20-tag local limit.'; return; }
+  tagsByItem.set(key,[...tags,raw]); input.value = '';
+  renderTagLabels(el('detail-tags'),row,true); updateTagFilters(); render(); renderDetail();
+  el('tag-status').textContent = 'Local tag added.';
+  el('tag-transfer-status').textContent = 'Local tag added in memory. Export local tags to save this change.';
+}
+function removeTag(row,tag){
+  const key = itemKey(row), next = tagsFor(row).filter(value => value !== tag);
+  if (next.length) tagsByItem.set(key,next); else tagsByItem.delete(key);
+  renderTagLabels(el('detail-tags'),row,true); updateTagFilters(); render(); renderDetail();
+  el('tag-status').textContent = 'Local tag removed.';
+  el('tag-transfer-status').textContent = 'Local tag removed in memory. Export local tags to save this change.';
+}
+function glanceFields(row){
+  return fieldsFor(row).filter(([label]) => ['Price','USD estimate','Over ~$60','Favorite count'].includes(label));
+}
+function metadataFields(row){
+  return fieldsFor(row).filter(([label]) => ['Item type','ID','Asset type','Favorite','Gaining','Tradeability'].includes(label));
+}
+function fillFields(list, fields){
+  list.replaceChildren();
+  for (const [label,value] of fields){
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = label; dd.textContent = value === null ? 'Unknown' : String(value);
+    list.append(dt,dd);
+  }
+}
 function photoArea(id){
   const area = document.createElement('div'); area.className = 'photo';
   const url = photos.get(String(id));
@@ -184,7 +592,10 @@ function photoArea(id){
 }
 function filteredRows(){
   const query = el('search').value.trim().toLowerCase(), sort = el('sort').value;
-  const rows = snapshot.rows.filter(r => r.name.toLowerCase().includes(query) || String(r.id).includes(query));
+  const rows = snapshot.rows.filter(r => {
+    const matchesQuery = r.name.toLowerCase().includes(query) || String(r.id).includes(query);
+    return matchesQuery && matchesTagFilter(r);
+  });
   const compare = (a,b) => a < b ? -1 : a > b ? 1 : 0;
   if (sort === 'name') rows.sort((a,b) => compare(a.name.toLowerCase(),b.name.toLowerCase()));
   else if (sort === 'id') rows.sort((a,b) => compare(a.id,b.id));
@@ -196,6 +607,8 @@ function filteredRows(){
 }
 function render(){
   const container = el('rows'); container.replaceChildren();
+  updateTagFilters();
+  el('history-controls').hidden = !snapshot;
   el('catalog').hidden = !snapshot || selected !== null;
   el('detail').hidden = selected === null;
   el('nav').hidden = !snapshot;
@@ -203,30 +616,66 @@ function render(){
   const rows = filteredRows(), pages = Math.ceil(rows.length / PAGE);
   el('matches').textContent = rows.length + ' of ' + snapshot.rows.length + ' snapshot items';
   for (const row of rows.slice(page * PAGE, (page + 1) * PAGE)){
-    const card = document.createElement('article'); card.className = 'card';
-    const info = document.createElement('div'), heading = document.createElement('h2');
+    const card = document.createElement('div'); card.className = 'card'; card.setAttribute('role','listitem');
+    const info = document.createElement('div'), heading = document.createElement('h3');
+    heading.style.margin = '0 0 .25rem'; heading.style.fontSize = '1.1rem';
     const link = document.createElement('a'); link.href = '#detail'; link.className = 'item-link'; link.textContent = row.name;
-    link.addEventListener('click',event => { event.preventDefault(); selected = row; renderDetail(); render(); el('detail-name').focus(); });
+    link.addEventListener('click',event => { event.preventDefault(); openDetail(row); });
     heading.append(link);
+    const price = document.createElement('p'); price.className = 'price';
+    price.textContent = row.price === null ? 'Price unknown' : row.price + ' R$ · ' + estimate(row.price);
     const summary = document.createElement('p'); summary.className = 'summary';
-    summary.textContent = (row.price === null ? 'Price unknown' : row.price + ' R$') + ' · ' + row.type + ' · ID ' + row.id;
-    info.append(heading,summary); card.append(photoArea(row.id),info); container.append(card);
+    summary.textContent = row.type + ' · ID ' + row.id;
+    const tags = document.createElement('div'); tags.className = 'item-tags'; renderTagLabels(tags,row);
+    const preview = document.createElement('button'); preview.type = 'button'; preview.className = 'preview-image';
+    preview.setAttribute('aria-label','Preview '+row.name+' in market panel'); preview.setAttribute('aria-pressed',String(previewed === row));
+    preview.append(photoArea(row.id)); preview.addEventListener('click',() => { previewed = row; render(); });
+    const choose = document.createElement('button'); choose.type = 'button'; choose.className = 'preview-button';
+    choose.textContent = previewed === row ? 'Preview selected' : 'Preview in market panel';
+    choose.setAttribute('aria-pressed',String(previewed === row)); choose.addEventListener('click',() => { previewed = row; render(); });
+    info.append(heading,price,summary,tags,choose); card.append(preview,info); container.append(card);
   }
   el('nav').hidden = pages <= 1;
   el('page').textContent = (page + 1) + ' / ' + pages;
   el('prev').disabled = page === 0; el('next').disabled = page + 1 === pages;
+  renderMarketPanel();
+}
+function renderMarketPanel(){
+  const photo = el('market-panel-photo'), chart = el('market-panel-chart'), status = el('market-panel-status');
+  photo.replaceChildren(); chart.replaceChildren();
+  const row = previewed || selected;
+  if (!row){ status.textContent = 'No item selected'; photo.append(photoArea('')); chart.textContent = 'No market history supplied.'; return; }
+  status.textContent = row.name;
+  photo.append(photoArea(row.id));
+  const series = historyData?.byId.get(String(row.id));
+  if (series && series.size){
+    const metric = el('series').value && series.has(el('series').value) ? el('series').value : series.keys().next().value;
+    const plot = document.createElement('div'), table = document.createElement('table');
+    drawHistory(series.get(metric),plot,table,chart.clientWidth); chart.append(plot);
+    const note = document.createElement('p'); note.className = 'note';
+    note.textContent = 'Showing supplied '+metric+' · source and timestamps unverified.'; chart.append(note);
+  } else chart.textContent = 'No market history supplied for this item.';
+}
+function openDetail(row){
+  selected = row; previewed = row; el('more').open = false;
+  render(); renderDetail(); el('detail-name').focus();
 }
 function renderDetail(){
   if (!selected) return;
   el('detail-name').textContent = selected.name;
   el('detail-photo').replaceChildren(photoArea(selected.id));
   el('remove-image').hidden = !photos.has(String(selected.id));
-  const list = el('detail-fields'); list.replaceChildren();
-  for (const [label,value] of fieldsFor(selected)){
-    const dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = label; dd.textContent = value === null ? 'Unknown' : String(value);
-    list.append(dt,dd);
-  }
+  el('detail-source').textContent = 'Source: '+snapshot.source+' · Reported observation: ' + snapshot.stamp +
+    ' · Not live; freshness unverified.';
+  fillFields(el('detail-fields'),glanceFields(selected));
+  fillFields(el('metadata'),metadataFields(selected));
+  renderTagLabels(el('detail-tags'),selected,true); el('tag-input').value = ''; el('tag-status').textContent = '';
+  renderHistory();
+  renderMarketPanel();
+  const rows = filteredRows(), index = rows.indexOf(selected);
+  el('item-position').textContent = 'Item ' + (index + 1) + ' of ' + rows.length;
+  el('previous-item').disabled = index <= 0;
+  el('next-item').disabled = index < 0 || index >= rows.length - 1;
 }
 function releasePhotos(){
   imageAttempt++;
@@ -235,15 +684,118 @@ function releasePhotos(){
   photos.clear(); pendingUrls.clear();
 }
 function clear(){
-  generation++; releasePhotos(); snapshot = null; selected = null; page = 0; el('file').value = '';
+  generation++; tagImportGeneration++; releasePhotos(); tagsByItem.clear(); selectedTag = null; onlyUntagged = false; snapshot = null; selected = null; previewed = null; page = 0; el('file').value = ''; el('tag-file').value = '';
+  clearHistory();
   el('image-file').value = ''; el('search').value = ''; el('sort').value = 'original';
   el('image-status').textContent = ''; el('detail-photo').replaceChildren(); el('detail-fields').replaceChildren();
-  el('detail-name').textContent = ''; el('matches').textContent = ''; el('page').textContent = '';
-  el('status').textContent = 'No snapshot loaded.'; render();
+  el('detail-name').textContent = ''; el('detail-source').textContent = ''; el('metadata').replaceChildren();
+  el('more').open = false; el('matches').textContent = ''; el('page').textContent = '';
+  el('provenance').hidden = true; el('provenance').textContent = '';
+  el('status').textContent = 'No snapshot loaded.'; el('tag-input').value = ''; el('tag-status').textContent = '';
+  el('tag-transfer-status').textContent = 'In-memory tags cleared. Any exported local tag file remains in your downloads.'; render();
 }
+el('history-clear').addEventListener('click',clearHistory);
+el('theme-toggle').addEventListener('click',() => {
+  const dark = document.body.dataset.theme !== 'dark';
+  document.body.dataset.theme = dark ? 'dark' : 'light';
+  el('theme-toggle').textContent = dark ? 'Dark theme · on' : 'Light theme · on';
+  el('theme-toggle').setAttribute('aria-pressed',String(dark));
+});
+el('series').addEventListener('change',showSeries);
+let chartResizeFrame = 0;
+function redrawChartsForResize(){
+  if(chartResizeFrame) return;
+  chartResizeFrame = requestAnimationFrame(() => {
+    chartResizeFrame = 0;
+    if(selected) showSeries();
+    else renderMarketPanel();
+  });
+}
+window.addEventListener('resize',redrawChartsForResize,{passive:true});
+if('ResizeObserver' in window){
+  const chartResizeObserver = new ResizeObserver(redrawChartsForResize);
+  chartResizeObserver.observe(el('market-layout'));
+  chartResizeObserver.observe(el('detail-grid'));
+}
+el('add-tag').addEventListener('click',() => { if (selected) addTag(selected); });
+el('tag-input').addEventListener('keydown',event => { if (event.key === 'Enter'){ event.preventDefault(); if (selected) addTag(selected); } });
+el('tag-export').addEventListener('click',() => {
+  if (!snapshot) return;
+  try {
+    const text = serializeLocalTags(snapshot.rows), file = new Blob([text],{type:'application/json'});
+    const url = URL.createObjectURL(file), link = document.createElement('a');
+    link.href = url; link.download = 'agenda-helper-local-tags.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url),0);
+    const count = snapshot.rows.filter(row => tagsFor(row).length).length;
+    el('tag-transfer-status').textContent = 'Started local tag export: '+count+' tagged items. Save the downloaded JSON file to keep these user-supplied labels.';
+  } catch (error) {
+    el('tag-transfer-status').textContent = 'Tag export failed. '+(error instanceof Error ? error.message : 'Unable to create the local file.');
+  }
+});
+el('tag-file').addEventListener('change',async event => {
+  const input = event.target, file = input.files[0], attempt = ++tagImportGeneration, currentSnapshot = snapshot;
+  input.value = '';
+  if (!file) return;
+  if (!currentSnapshot){ el('tag-transfer-status').textContent = 'Load a snapshot before importing local tags.'; return; }
+  el('tag-transfer-status').textContent = 'Reading local tag file…';
+  try {
+    if (!file.size || file.size > TAG_FILE_BYTES) throw Error('Tag file must be between 1 byte and 256 KiB.');
+    const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if (attempt !== tagImportGeneration || snapshot !== currentSnapshot) return;
+    const count = replaceLocalTags(text,currentSnapshot.rows);
+    if (selectedTag && ![...tagsByItem.values()].some(tags => tags.includes(selectedTag))){ selectedTag = null; onlyUntagged = false; }
+    page = 0; updateTagFilters(); render(); if (selected) renderDetail();
+    el('tag-transfer-status').textContent = 'Imported local tags for '+count+' items. Previous in-memory tags were replaced; source is user-supplied/local.';
+  } catch (error) {
+    if (attempt === tagImportGeneration) el('tag-transfer-status').textContent = 'Tag file rejected; current tags were kept. '+(error instanceof Error ? error.message : 'Unable to read the local file.');
+  }
+});
+el('history-file').addEventListener('change',async event => {
+  const file = event.target.files[0];
+  clearHistory();
+  if (!file || !snapshot) return;
+  const current = historyGeneration, currentSnapshot = snapshot;
+  el('history-status').textContent = 'Reading local history…';
+  try {
+    if (!file.size || file.size > HISTORY_BYTES) throw Error('History must be between 1 byte and 256 KiB.');
+    const bytes = await file.arrayBuffer();
+    if (current !== historyGeneration || snapshot !== currentSnapshot) return;
+    const data = parseHistory(new TextDecoder('utf-8',{fatal:true}).decode(bytes),currentSnapshot.rows);
+    historyData = data;
+    el('history-status').textContent = 'Manual history loaded · '+data.count+' records · Source: '+data.source+' · Not live';
+    renderHistory(); renderMarketPanel();
+  } catch (error) {
+    if (current !== historyGeneration) return;
+    el('history-status').textContent = 'History rejected. '+(error instanceof Error ? error.message : 'Unable to read file.');
+  }
+});
 el('back').addEventListener('click',() => {
+  const previous = selected;
   imageAttempt++; selected = null; el('image-file').value = ''; el('image-status').textContent = '';
-  render(); el('search').focus();
+  render();
+  const index = filteredRows().indexOf(previous);
+  const links = el('rows').querySelectorAll('a');
+  const target = links[index - page * PAGE];
+  (target || el('search')).focus();
+});
+function moveItem(delta){
+  if (!snapshot || !selected) return;
+  const rows = filteredRows(), index = rows.indexOf(selected) + delta;
+  if (index < 0 || index >= rows.length) return;
+  imageAttempt++; el('image-file').value = ''; el('image-status').textContent = '';
+  page = Math.floor(index / PAGE); openDetail(rows[index]);
+}
+el('previous-item').addEventListener('click',() => moveItem(-1));
+el('next-item').addEventListener('click',() => moveItem(1));
+function setView(compact){
+  el('rows').classList.toggle('compact',compact);
+  el('cards-view').setAttribute('aria-pressed',String(!compact));
+  el('compact-view').setAttribute('aria-pressed',String(compact));
+}
+el('cards-view').addEventListener('click',() => setView(false));
+el('compact-view').addEventListener('click',() => setView(true));
+el('reset-filters').addEventListener('click',() => {
+  el('search').value = ''; el('sort').value = 'original'; selectedTag = null; onlyUntagged = false; page = 0; render(); el('search').focus();
 });
 el('search').addEventListener('input',() => { page = 0; render(); });
 el('sort').addEventListener('change',() => { page = 0; render(); });
@@ -298,7 +850,10 @@ el('file').addEventListener('change',async event => {
     if (bytes.some(b => b > 127)) throw Error('Expected ASCII JSON.');
     const data = parseSnapshot(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
     snapshot = data;
-    el('status').textContent = 'Manual / unverified · Observed ' + data.stamp + ' · ' + data.rows.length + ' items';
+    const sourceName = data.source === 'roblox-marketplace-api-unverified' ? 'Roblox Marketplace API export / unverified' : 'Manual / unverified';
+    el('status').textContent = sourceName+' · Observed ' + data.stamp + ' · ' + data.rows.length + ' items';
+    el('provenance').textContent = 'Source: '+data.source+' agenda/3. Observation time is supplied by the file; authenticity and freshness are unverified.';
+    el('provenance').hidden = false;
     render();
   } catch (error) {
     if (current !== generation) return;
